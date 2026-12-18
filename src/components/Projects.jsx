@@ -5,9 +5,9 @@ import { Xor, Elim, Cpu6502, SyscallBus } from './Minis'
 
 const featured = {
     title: 'perspicua',
-    note: 'maintainer · 500+ commits',
+    note: 'maintainer · ~700 commits',
     desc: '64-bit UNIX-like kernel for the Raspberry Pi 4, written from scratch with three friends. Boots on the real board to a userspace shell: SMP across four cores, virtual memory with copy-on-write, 47 syscalls, a VFS with FAT32 root, a page cache and its own libc.',
-    detail: '22 in-kernel test suites, KASAN, lockdep and an in-kernel debugger.',
+    detail: '40 in-kernel test suites, KASAN, lockdep and an in-kernel debugger.',
     tags: ['C', 'AArch64 asm', 'SMP', 'virtual memory', 'VFS', 'bare metal'],
     link: 'https://github.com/perspicua/perspicua',
 }
@@ -52,7 +52,7 @@ const KERNEL = [
     ['VFS', 'FAT32 root'],
     ['page cache'],
 ]
-const CHECKS = ['22 test suites', 'KASAN', 'lockdep', 'in-kernel debugger']
+const CHECKS = ['40 test suites', 'KASAN', 'lockdep', 'in-kernel debugger']
 
 function Src({ href, name }) {
     return (

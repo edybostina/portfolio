@@ -23,7 +23,7 @@ export const PATCHES_UPSTREAM = 24
 // Grouped by what they count, so no number borrows another's subject.
 export const STATS = [
     { label: 'perspicua', href: 'https://github.com/perspicua/perspicua', items: [
-        { n: '39k', k: 'lines of code' },
+        { n: '62k', k: 'lines of code' },
         { n: '47', k: 'syscalls' },
     ] },
     { label: 'linux', href: LINKS.lore, items: [
