@@ -3,6 +3,7 @@ import React, { useId } from 'react'
 // own 100 x 100 pixel grid: the same picture, about a hundredth of the bytes.
 import rockyReference from '../assets/rocky.png'
 
+// The rig that moves these parts is in rockyMoves.js.
 // Masks follow the reference's pixel contours on its original 100 × 100 grid.
 // Each limb keeps the original texture and proportions when it moves.
 const CONTOURS = {
@@ -16,119 +17,69 @@ const CONTOURS = {
     rightLeg: 'M66 42H75V43H77V44H78V45H79V46H81V47H83V48H84V49H85V50H86V51H87V52H88V53H89V55H90V57H91V59H90V77H89V79H88V82H87V84H86V85H84V84H83V81H82V77H81V72H80V65H79V62H77V61H74V59H72V57H70V56H69V54H67V53H66V51H65V48H65V44H66Z',
 }
 
-// Everything below is in the reference's 100-unit grid; the whole figure is
-// then halved into the 76x48 sprite.
-//
-// In the reference he floats, so his feet end at three different heights and
-// the near leg is drawn much larger than the others. On the page he stands on
-// a line, so each leg is fitted once to one ground level: the near leg is
-// scaled down about its hip and the middle leg is raised a touch.
-const GROUND = 85
-const HIP = { left: [31, 47], middle: [36, 56], right: [68, 46] }
-const FIT = {
-    left: `translate(${HIP.left[0]} ${HIP.left[1]}) scale(.86) translate(${-HIP.left[0]} ${-HIP.left[1]})`,
-    middle: 'translate(0 -2)',
-    right: '',
-}
-// Sitting lowers the shell by this much; the legs are squashed toward the
-// ground by the same amount, so hips stay attached and feet stay planted.
-const SIT = 7
-const SQUASH = (GROUND - HIP.left[1] - SIT) / (GROUND - HIP.left[1])
-
-// Two frames per activity. `arms` are the forearm angles (left, right) about
-// their elbows; `legs` are [lift, swing] for left, middle, right; `dy` moves
-// the shell. Movements are at least two units: one unit is half a pixel.
-const POSES = [
-    { states: 'idle0', arms: [0, 0] },
-    { states: 'idle1', arms: [3, -3], dy: 0 },
-    // outer legs step while the middle one carries him, then the other way round
-    { states: 'walk0', arms: [-5, 5], legs: [[5, -7], [0, 0], [5, 7]], dy: -2 },
-    { states: 'walk1', arms: [5, -5], legs: [[0, 5], [5, 0], [0, -5]], dy: 0 },
-    { states: 'amaze0', arms: [-16, 16], dy: -3 },
-    { states: 'amaze1', arms: [10, -10], dy: 0 },
-    { states: 'sleep0', seated: true, arms: [105, -105] },
-    { states: 'sleep1', seated: true, arms: [105, -105], dy: 1 },
-    { states: 'code0', seated: true, arms: [70, 120], rightUpper: 60, prop: 'code' },
-    { states: 'code1', seated: true, arms: [70, 112], rightUpper: 60, prop: 'code' },
-    { states: 'game0', seated: true, arms: [65, 60], rightUpper: 30, prop: 'game' },
-    { states: 'game1', seated: true, arms: [65, 54], rightUpper: 30, prop: 'game' },
-]
-
-const NO_LEGS = [[0, 0], [0, 0], [0, 0]]
-
-function legTransform(name, [lift, swing], seated) {
-    const [hx, hy] = HIP[name]
-    return [
-        seated ? `translate(0 ${GROUND}) scale(1 ${SQUASH.toFixed(3)}) translate(0 ${-GROUND})` : '',
-        lift ? `translate(0 ${-lift})` : '',
-        swing ? `rotate(${swing} ${hx} ${hy})` : '',
-        FIT[name],
-    ].filter(Boolean).join(' ')
-}
-
-// the sprite's ground line, in sprite units: where every foot rests
-export const SPRITE_GROUND = GROUND * 0.5 - 2
-
-export default function RockySprite({ width, height }) {
+export default function RockySprite({ width, height, className }) {
     const id = useId().replace(/:/g, '')
     const part = name => (
-        <g clipPath={`url(#${id}-${name})`} data-limb={name}>
+        <g clipPath={`url(#${id}-${name})`}>
             <use href={`#${id}-texture`} />
         </g>
     )
 
     return (
-        <svg viewBox="0 0 76 48" width={width} height={height} shapeRendering="crispEdges" focusable="false">
+        <svg className={className} viewBox="0 0 76 48" width={width} height={height} shapeRendering="crispEdges" focusable="false">
             <defs>
                 <image id={`${id}-texture`} href={rockyReference} width="100" height="100" style={{ imageRendering: 'pixelated' }} />
                 {Object.entries(CONTOURS).map(([name, d]) => (
                     <clipPath id={`${id}-${name}`} key={name}><path d={d} /></clipPath>
                 ))}
             </defs>
-            {POSES.map(pose => {
-                const [armL, armR] = pose.arms
-                const [legL, legM, legR] = pose.legs || NO_LEGS
-                const dy = (pose.seated ? SIT : 0) + (pose.dy || 0)
-                return (
-                    <g data-p={pose.states} key={pose.states}>
-                        <g transform="translate(3 -2) scale(.5)">
-                            <g transform={legTransform('middle', legM, pose.seated)}>{part('middleLeg')}</g>
-                            <g transform={legTransform('left', legL, pose.seated)}>{part('leftLeg')}</g>
-                            <g transform={legTransform('right', legR, pose.seated)}>{part('rightLeg')}</g>
-                            <g transform={`translate(0 ${dy})`}>
-                                {part('body')}
-                                {part('leftUpper')}
-                                <g transform={`rotate(${pose.rightUpper || 0} 66 34)`}>{part('rightUpper')}</g>
-                                <g transform={`rotate(${armL} 18 39)`}>{part('leftFore')}</g>
-                            </g>
+            <g transform="translate(3 -2) scale(.5)">
+                <g data-j="rig">
+                    <g data-j="middleLeg">{part('middleLeg')}</g>
+                    <g data-j="leftLeg">{part('leftLeg')}</g>
+                    <g data-j="rightLeg">{part('rightLeg')}</g>
+                    <g data-j="shell">
+                        {part('body')}
+                        <g data-j="rightUpper">{part('rightUpper')}</g>
+                        <g data-j="leftUpper">{part('leftUpper')}</g>
+                    </g>
+                    {/* Props are drawn in sprite units, before the hands, so fingers stay
+                        visible. CSS shows the ones his current act needs. */}
+                    <g transform="translate(-6 4) scale(2)">
+                        <g data-prop="code">
+                            <path d="M36 39H53V41H36ZM50 24H53V39H50Z" className="px-k" />
+                            <path d="M49 26V28M49 30V32M49 34V36" stroke="var(--yellow)" className="px-blink" />
                         </g>
-                        {/* Props precede the working hand: fingers always remain visible.
-                            The laptop sits on the ground where the typing hand comes down. */}
-                        {pose.prop === 'code' && (
-                            <g data-prop="code">
-                                <path d="M36 39H53V41H36ZM50 24H53V39H50Z" className="px-k" />
-                                <path d={pose.states === 'code0' ? 'M49 26V28M49 30V32M49 34V36' : 'M49 27V29M49 31V33M49 35V37'} stroke="var(--yellow)" />
-                            </g>
-                        )}
-                        {pose.prop === 'game' && (
-                            <g data-prop="game">
-                                <path d="M51 25H65V31H51Z" className="px-v" />
-                                <path d="M54 26V30M52 28H56" stroke="var(--ink)" />
-                                <path d={pose.states === 'game0' ? 'M62 27H64M60 29H62' : 'M61 27H63M62 29H64'} stroke="var(--yellow)" />
-                            </g>
-                        )}
-                        <g transform="translate(3 -2) scale(.5)">
-                            <g transform={`translate(0 ${dy})`}>
-                                <g transform={`rotate(${pose.rightUpper || 0} 66 34)`}>
-                                    <g transform={`rotate(${armR} 88 38)`}>{part('rightFore')}</g>
-                                </g>
+                        <g data-prop="game">
+                            <path d="M51 25H65V31H51Z" className="px-v" />
+                            <path d="M54 26V30M52 28H56" stroke="var(--ink)" />
+                            <path d="M62 27H64M60 29H62" stroke="var(--yellow)" className="px-blink" />
+                        </g>
+                        <g data-prop="read">
+                            <path d="M46 14H62V33H46Z" className="px-k" />
+                            <path d="M47 15H61V32H47Z" className="px-p" />
+                            <path d="M49 18H57M49 21H55" stroke="#d8492b" />
+                            <path d="M49 24H59M49 27H58M49 30H55" stroke="var(--violet)" />
+                        </g>
+                    </g>
+                    <g data-j="shell">
+                        <g data-prop="guitar" transform="translate(-6 4) scale(2)">
+                            <g transform="rotate(38 34 24)">
+                                <path d="M6 22H31V26H6ZM2 21H7V27H2Z" className="px-k" />
+                                <path d="M7 23H31V25H7Z" fill="#c98f3c" />
+                                <path d="M29 18H37V20H40V17H49V19H51V30H49V32H40V29H37V31H29V29H27V20H29Z" className="px-k" />
+                                <path d="M30 19H36V21H41V18H48V20H50V29H48V31H41V28H36V30H30V28H28V21H30Z" fill="#d8492b" />
+                                <path d="M36 22H40V27H36Z" className="px-k" />
+                                <path d="M20 24H46" stroke="#fff" strokeWidth=".6" />
                             </g>
                         </g>
                     </g>
-                )
-            })}
-            <path data-p="sleep0 sleep1" d="M51 7H56L51 11H56" fill="none" stroke="var(--violet)" />
-            <path data-p="sleep1" d="M58 2H62L58 5H62" fill="none" stroke="var(--violet)" />
+                    <g data-j="shell">
+                        <g data-j="leftUpper"><g data-j="leftFore">{part('leftFore')}</g></g>
+                        <g data-j="rightUpper"><g data-j="rightFore">{part('rightFore')}</g></g>
+                    </g>
+                </g>
+            </g>
         </svg>
     )
 }

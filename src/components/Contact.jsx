@@ -9,11 +9,11 @@ const WAVE = wavePath(BYTES)
 const IDLE = wavePath(BYTES.map(() => null))
 
 const CHANNELS = [
-    { k: 'cv.pdf', href: LINKS.cv, label: 'Eduard_Bostina_CV.pdf' },
-    { k: 'github', href: LINKS.github, label: 'github.com/edybostina' },
-    { k: 'lore', href: LINKS.lore, label: 'lore.kernel.org' },
-    { k: 'linkedin', href: LINKS.linkedin, label: 'linkedin.com/in/edybostina' },
-    { k: 'instagram', href: LINKS.instagram, label: '@edybostina' },
+    { k: 'cv.pdf', href: LINKS.cv, label: 'one page, pdf' },
+    { k: 'github', href: LINKS.github, label: 'edybostina' },
+    { k: 'lore', href: LINKS.lore, label: 'patch threads' },
+    { k: 'linkedin', href: LINKS.linkedin, label: 'edybostina' },
+    { k: 'instagram', href: LINKS.instagram, label: 'edybostina' },
 ]
 
 export default function Contact() {
@@ -31,6 +31,7 @@ export default function Contact() {
             await navigator.clipboard.writeText(EMAIL)
             setState('copied')
             setSent(n => n + 1) // only a copy that worked goes down the wire
+            window.dispatchEvent(new Event('pet:amaze')) // Rocky stands on that wire
         } catch {
             // no clipboard access (insecure context, permissions): the address
             // is still selectable text, so just say so
@@ -40,8 +41,10 @@ export default function Contact() {
     }
 
     return (
-        <Region id="contact" perm="-w-" tone="ink">
+        <Region id="contact" perm="-w-" tone="violet">
             <h2 className="sr-only">contact</h2>
+
+            <p className="lead">Looking for a summer 2027 internship, EU or UK.</p>
 
             <div>
                 <div className="mail">

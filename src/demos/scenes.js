@@ -44,7 +44,7 @@ export const SCENES = {
 
 export const C = { bg: '#5a35d5', ink: '#14151a', white: '#ffffff', pale: '#ddd3fb', yellow: '#ffd84a', orange: '#ff4b1f' }
 const TAU = Math.PI * 2
-const MONO = '"B612 Mono", monospace'
+const MONO = '"JetBrains Mono Variable", monospace'
 const SANS = '"Archivo Variable", sans-serif'
 let sceneScale = 1
 // 1 / camera zoom. Strokes, dots and labels are multiplied by it, so they keep
@@ -221,7 +221,7 @@ function machinePacket(ctx, points, progress, color = C.yellow) {
 }
 const machineShade = (amount, target = [255,255,255]) => `rgb(${[90,53,213].map((v,i)=>Math.round(mix(v,target[i],amount))).join(',')})`
 
-function boot(ctx, t) {
+function boot(ctx, t, label = true) {
   // The sequence was authored on a 26 second clock. T is that clock, run
   // faster: the staging is unchanged, it just takes half as long. Anything
   // that keeps looping (packets, pulses) still reads real time, t.
@@ -445,7 +445,7 @@ function boot(ctx, t) {
       rect(ctx,0,y+107,10,21,C.yellow)
     })
     ctx.restore()
-    group(ctx,phase(T,24,25),()=>text(ctx,'system online',0,284,11,C.pale,'center'))
+    if(label) group(ctx,phase(T,24,25),()=>text(ctx,'system online',0,284,11,C.pale,'center'))
   })
   ctx.restore()
   k=1
@@ -539,7 +539,7 @@ export function renderScene(ctx, scene, time, width, height, dpr = 1, frame = nu
   const big = scene === 'boot' && !mobile, s = scale * (frame?.size ?? (big ? 1.22 : 1))
   sceneScale = s
   ctx.save();ctx.translate(mobile?width*.5:width*(frame?.x??(big?.74:.715)),mobile?height*(frame?.phoneY??.735):height*(frame?.y??(big?.53:.49)));ctx.scale(s,s)
-  DRAW[scene](ctx,SCENES[scene].ambient ? Math.max(0,time) : clamp(time,0,SCENES[scene].duration));ctx.restore()
+  DRAW[scene](ctx,SCENES[scene].ambient ? Math.max(0,time) : clamp(time,0,SCENES[scene].duration), frame?.label ?? true);ctx.restore()
   // While the camera is deep inside the chip the whole frame is detail. Veil
   // the text column until the board has come into view: nearly solid under
   // the name, thinning to nothing well before the transistor, so there is no

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import Rail from './components/Rail'
 import Hero from './components/Hero'
+import Perspicua from './components/Perspicua'
 import Projects from './components/Projects'
 import GSoC from './components/GSoC'
 import GSoCPost from './components/GSoCPost'
@@ -31,7 +32,7 @@ function useHash() {
 
 // The faces the layout is measured in. Loaded by name because document.fonts.ready
 // resolves straight away if nothing has been requested yet.
-const LAYOUT_FACES = ['400 1em "Archivo Variable"', '800 1em "Archivo Variable"', '400 1em "B612 Mono"']
+const LAYOUT_FACES = ['400 1em "Archivo Variable"', '800 1em "Archivo Variable"', '400 1em "JetBrains Mono Variable"']
 const READER_INPUT = ['wheel', 'touchstart', 'keydown', 'pointerdown']
 
 export default function App() {
@@ -76,7 +77,7 @@ export default function App() {
     }, [hash, isPostRoute])
 
     useEffect(() => {
-        document.title = post ? `${post.title} · edybostina` : isBlog ? 'the log · edybostina' : 'edybostina'
+        document.title = post ? `${post.title} · edybostina` : isBlog ? 'the log · edybostina' : 'Eduard Bostina · C, kernels, embedded'
     }, [post, isBlog])
 
     return (
@@ -103,9 +104,10 @@ export default function App() {
                     ) : (
                         <>
                             <Hero />
-                            <About />
-                            <Projects />
+                            <Perspicua />
                             <GSoC />
+                            <Projects />
+                            <About />
                             <Contact />
                         </>
                     )}

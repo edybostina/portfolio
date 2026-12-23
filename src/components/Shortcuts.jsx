@@ -2,13 +2,14 @@ import React, { useState, useEffect, useRef } from 'react'
 
 // Keyboard navigation is strictly additive: everything reachable here is also
 // reachable by clicking. A site you can only drive from the keyboard is a toy.
-const GO = { p: 'projects', g: 'gsoc', a: 'about', c: 'contact', h: 'home' }
+const GO = { k: 'perspicua', p: 'projects', g: 'gsoc', a: 'about', c: 'contact', h: 'home' }
 
 const ROWS = [
     ['g h', 'home'],
-    ['g a', 'about'],
+    ['g k', 'perspicua'],
+    ['g g', 'linux'],
     ['g p', 'projects'],
-    ['g g', 'gsoc'],
+    ['g a', 'about'],
     ['g c', 'contact'],
     ['?', 'this list'],
     ['esc', 'close'],

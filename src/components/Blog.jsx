@@ -1,6 +1,6 @@
 import React from 'react'
 import { postsByDate, monthName } from '../data/gsocPosts'
-import { LINKS, RECENT_PATCHES } from '../data/site'
+import { PATCHES_UPSTREAM } from '../data/site'
 import Region from './Region'
 
 // The GSoC log, on its own page at #/blog. The main page keeps the summary
@@ -23,16 +23,10 @@ function byMonth(posts) {
 
 const LOG = byMonth(postsByDate)
 
-// 'mfd: convert TI TWL6040 to DT schema' -> ['mfd:', 'convert TI TWL6040 to DT schema']
-function splitSubject(subject) {
-    const i = subject.indexOf(': ')
-    return i === -1 ? ['', subject] : [subject.slice(0, i + 1), subject.slice(i + 2)]
-}
-
 export default function Blog() {
     return (
         <Region id="blog" name="gsoc/log" perm="r--" tone="yellow" as="article">
-            <a className="back-link" href="#gsoc">&lt;- gsoc '26</a>
+            <a className="back-link" href="#gsoc">&lt;- the {PATCHES_UPSTREAM} patches</a>
             <h1 className="giant">the log</h1>
 
             <div className="block">
@@ -62,33 +56,6 @@ export default function Blog() {
                 </div>
             </div>
 
-            <div className="block">
-                <div className="block-head">
-                    <h2 className="sub-head">latest patches</h2>
-                    <a className="text-btn" href={LINKS.lore} target="_blank" rel="noopener noreferrer">all on lore -&gt;</a>
-                </div>
-                <table className="t">
-                    <thead>
-                        <tr>
-                            <th scope="col">date</th>
-                            <th scope="col">subject</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {RECENT_PATCHES.map(p => {
-                            const [subsys, rest] = splitSubject(p.t)
-                            return (
-                                <tr key={p.t}>
-                                    <td className="t-date">{p.d}</td>
-                                    <td className="patch-subject">
-                                        <span className="patch-subsys">{subsys}</span> {rest}
-                                    </td>
-                                </tr>
-                            )
-                        })}
-                    </tbody>
-                </table>
-            </div>
         </Region>
     )
 }

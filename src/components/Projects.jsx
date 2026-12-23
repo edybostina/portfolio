@@ -1,58 +1,33 @@
 import React from 'react'
 import Region from './Region'
-import Raster from './Raster'
-import { Xor, Elim, Cpu6502, SyscallBus } from './Minis'
+import { Speedup, Xor, Cpu6502 } from './Minis'
 
-const featured = {
-    title: 'perspicua',
-    note: 'maintainer · ~700 commits',
-    desc: '64-bit UNIX-like kernel for the Raspberry Pi 4, written from scratch with three friends. Boots on the real board to a userspace shell: SMP across four cores, virtual memory with copy-on-write, 47 syscalls, a VFS with FAT32 root, a page cache and its own libc.',
-    detail: '40 in-kernel test suites, KASAN, lockdep and an in-kernel debugger.',
-    tags: ['C', 'AArch64 asm', 'SMP', 'virtual memory', 'VFS', 'bare metal'],
-    link: 'https://github.com/perspicua/perspicua',
-}
+const RENDER = `${import.meta.env.BASE_URL}rasterizer.webp`
 
 const rest = [
     {
+        title: 'matrix-lib',
+        Live: Speedup,
+        desc: "Header-only linear algebra: 50+ operations, LU/QR, eigenvalues, optional BLAS. Loop order, blocking and threads took a big multiply from 1.2 s to 109 ms. I measured my hand-written SIMD against the compiler's too. It added nothing.",
+        tags: ['C++17', 'multithreading', 'BLAS'],
+        link: 'https://github.com/edybostina/matrix-lib-cpp',
+    },
+    {
         title: 'aegis',
         Live: Xor,
-        desc: 'Cross-platform CLI for authenticated file encryption. Passphrase and keyfile modes, optional compression, recursive directories. Five tagged releases with CI.',
+        desc: 'Cross-platform CLI for authenticated file encryption. Passphrase or keyfile, optional compression, whole directories, streamed in 64 KB chunks. Five tagged releases with CI.',
         tags: ['C++17', 'libsodium', 'XChaCha20-Poly1305'],
         link: 'https://github.com/edybostina/aegis',
-    },
-    {
-        title: 'rasterizer',
-        Live: Raster,
-        desc: 'Software 3D renderer with no GPU. Vertex transform, frustum clipping, scan-line fill, .obj loading and texture mapping. 5.9k triangles at 1920x1080 in real time; tile-based multithreading gives a 2.6x speedup.',
-        tags: ['C++', 'SDL2', 'multithreading'],
-        link: 'https://github.com/edybostina/rasterizer',
-    },
-    {
-        title: 'matrix-lib',
-        Live: Elim,
-        desc: 'Header-only linear algebra. 50+ operations, LU/QR decomposition, eigenvalues. SIMD and automatic parallelisation give 4-8x on large matrices.',
-        tags: ['C++17', 'AVX2 / NEON', 'BLAS'],
-        link: 'https://github.com/edybostina/matrix-lib-cpp',
     },
     {
         title: 'mos6502',
         note: 'wip',
         Live: Cpu6502,
-        desc: 'Cycle-accurate 6502 emulator, built to run original NES software.',
+        desc: 'Cycle-accurate 6502 emulator, built to run original NES software. The box below is a stand-in running five real opcodes.',
         tags: ['C', 'emulation'],
         link: 'https://github.com/edybostina/mos6502',
     },
 ]
-
-// The block diagram restates the description above it and nothing else:
-// every label is a phrase from `featured.desc` or `featured.detail`.
-const KERNEL = [
-    ['SMP', 'four cores'],
-    ['virtual memory', 'copy-on-write'],
-    ['VFS', 'FAT32 root'],
-    ['page cache'],
-]
-const CHECKS = ['40 test suites', 'KASAN', 'lockdep', 'in-kernel debugger']
 
 function Src({ href, name }) {
     return (
@@ -70,60 +45,34 @@ function Tags({ tags }) {
     )
 }
 
-function BlockDiagram() {
-    return (
-        <figure className="fig">
-            <div className="bd">
-                <div className="bd-layer">
-                    <span className="bd-lab">userspace</span>
-                    <ul className="bd-cells">
-                        <li className="bd-cell">shell</li>
-                        <li className="bd-cell">libc</li>
-                    </ul>
-                </div>
-                <SyscallBus />
-                <div className="bd-layer">
-                    <span className="bd-lab">kernel</span>
-                    <div>
-                        <ul className="bd-cells">
-                            {KERNEL.map(([name, sub]) => (
-                                <li className="bd-cell" key={name}>
-                                    {name}
-                                    {sub && <small>{sub}</small>}
-                                </li>
-                            ))}
-                        </ul>
-                        <ul className="bd-cells bd-checks">
-                            {CHECKS.map(c => <li className="bd-cell" key={c}>{c}</li>)}
-                        </ul>
-                    </div>
-                </div>
-                <p className="bd-hw">Raspberry Pi 4</p>
-            </div>
-            <figcaption>
-                <span>perspicua, block diagram</span>
-            </figcaption>
-        </figure>
-    )
-}
-
 export default function Projects() {
     return (
         <Region id="projects" perm="r-x" tone="orange">
             <h2 className="sr-only">projects</h2>
 
             <article className="featured">
+                <figure className="render">
+                    <img
+                        src={RENDER} width="1800" height="880" loading="lazy"
+                        alt="A yellow biplane and a gold monkey head over low-poly pine trees on a chequered floor, with shadows, drawn by the rasterizer"
+                    />
+                    <figcaption>scenes/flyover.json, drawn by the rasterizer. no gpu involved.</figcaption>
+                </figure>
                 <div>
                     <header className="project-head">
-                        <h3 className="giant">{featured.title}</h3>
-                        <Src href={featured.link} name={featured.title} />
+                        <h3 className="giant giant--2">rasterizer</h3>
+                        <Src href="https://github.com/edybostina/rasterizer" name="rasterizer" />
                     </header>
-                    <p className="project-note">{featured.note}</p>
-                    <p className="featured-desc">{featured.desc}</p>
-                    <p className="featured-detail">{featured.detail}</p>
-                    <Tags tags={featured.tags} />
+                    <p className="lead">
+                        A software 3D renderer: clipping, edge functions, perspective-correct textures and
+                        shadow maps, all on the CPU.
+                    </p>
+                    <p className="project-desc">
+                        5.9k triangles at 1920x1080 in real time. The screen is split into 64x64 tiles that
+                        threads claim from an atomic counter, no locks, which makes it 2.6x faster on four cores.
+                    </p>
+                    <Tags tags={['C++', 'SDL2', 'multithreading']} />
                 </div>
-                <BlockDiagram />
             </article>
 
             <div className="project-grid">
@@ -136,13 +85,9 @@ export default function Projects() {
                             </h3>
                             <Src href={p.link} name={p.title} />
                         </header>
-                        <div className="project-live">
-                            <div>
-                                <p className="project-desc">{p.desc}</p>
-                                <Tags tags={p.tags} />
-                            </div>
-                            {React.createElement(p.Live)}
-                        </div>
+                        <p className="project-desc">{p.desc}</p>
+                        <Tags tags={p.tags} />
+                        {React.createElement(p.Live)}
                     </article>
                 ))}
             </div>

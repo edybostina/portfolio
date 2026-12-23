@@ -1,55 +1,49 @@
 /*
   Bring-up.
 
-  The site is what you look at when you bring a board up: the serial line and
-  the memory map.
-
   The page is an address space. Each section is a mapped region: one flat colour
   block with its address range and permissions on top, separated from the next
   by hatched, unmapped space. The addresses are real (each region's pixel offset
   in the document, in hex) and the rail on the left is the map listing, with a
   program counter that follows the scroll.
 
-  The first region is the UART. The name crosses it one frame per letter: start
-  bit, eight data bits least-significant first, stop bit. The boot capture next
-  to it is what came back.
+  Order: home, perspicua, linux, projects, about, contact. Proof first.
 
-  Colour: five flat inks, one per region (violet, orange, yellow, paper, ink).
-  Every region sets its own foreground, secondary, line and mark colours, and
-  components only ever read those.
+  Colour: five flat inks (violet, ink, yellow, orange, paper). Every region sets
+  its own foreground, secondary, line and mark colours, and components only
+  ever read those.
   Rules: 3px structures the map (region heads, region borders, the rail);
   1px divides rows inside a region.
-  Type: Archivo for everything you read; B612 Mono for addresses, bits, code
-  and other literal text.
+  Type: Archivo for everything you read, set wide for the display sizes;
+  JetBrains Mono for addresses, code and other literal text, never under 12px.
   Shape: square. No shadows.
-  Motion: the transmission plays once on load. After that, each region has
-  one live element driven by what the region is about (see the end of the
-  file). Text never moves.
-  Layers: skip link 30; dialogs live in the top layer.
+  Motion: the hero plays once. After that at most one element per region moves,
+  and the project boxes hold still until you point at them.
+  Layers: rail 20 (phones only); skip link 30; dialogs live in the top layer.
 */
 
 :root {
-  --paper:  #ffffff;
+  --paper:  #f8f7fc;
   --ink:    #14151a;
   --violet: #5a35d5;
-  --orange: #ff4b1f;
+  --orange: #ff6a3d;
   --yellow: #ffd84a;
 
   --sans: 'Archivo Variable', 'Archivo', Arial, Helvetica, sans-serif;
-  --mono: 'B612 Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   --rail: 15.5rem;
   --pad: clamp(1rem, 3.2vw, 2.75rem);
   --gap: clamp(1.5rem, 4vw, 3.5rem);
   --measure: 68ch;
-  --content: 72rem;       /* content never runs wider than this inside a region */
+  --content: 104rem;       /* content never runs wider than this inside a region */
   --post-w: 38.5rem;      /* the entry column: 68ch at the entry's body size */
 
   color-scheme: light;
 }
 
 /* each region carries its own inks */
-.region--paper  { --bg: var(--paper);  --fg: var(--ink); --fg2: #4b4e59; --line: #c9cbd3;               --mark: var(--violet); --btn-bg: var(--violet); --btn-fg: #fff; }
+.region--paper  { --bg: var(--paper);  --fg: var(--ink); --fg2: #4d4a5e; --line: #cdcada;               --mark: var(--violet); --btn-bg: var(--violet); --btn-fg: #fff; }
 .region--violet { --bg: var(--violet); --fg: #fff;       --fg2: #ddd3fb; --line: rgb(255 255 255 / .34); --mark: var(--yellow); --btn-bg: var(--yellow); --btn-fg: var(--ink); }
 .region--orange { --bg: var(--orange); --fg: var(--ink); --fg2: #3a120a; --line: rgb(20 21 26 / .4);    --mark: var(--ink);    --btn-bg: var(--ink);    --btn-fg: #fff; }
 .region--yellow { --bg: var(--yellow); --fg: var(--ink); --fg2: #4f4313; --line: rgb(20 21 26 / .34);   --mark: var(--ink);    --btn-bg: var(--ink);    --btn-fg: #fff; }
@@ -98,6 +92,10 @@ ul, ol { list-style: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
 code, kbd { font-family: var(--mono); }
+
+/* -> and r-- stay literal characters, as in a terminal. The `font` shorthand
+   resets this wherever it is used, hence every element and !important. */
+*, ::before, ::after { font-variant-ligatures: no-contextual !important; }
 
 ::selection { background: var(--ink); color: var(--paper); }
 .region ::selection { background: var(--fg); color: var(--bg); }
@@ -186,7 +184,7 @@ kbd {
   padding: 1rem 1.1rem 1.1rem;
   border-right: 3px solid var(--ink);
   background: var(--paper);
-  font: 400 0.75rem/1.5 var(--mono);
+  font: 400 0.8125rem/1.5 var(--mono);
 }
 
 .brand {
@@ -199,22 +197,25 @@ kbd {
 .maps-head,
 .maps a {
   display: grid;
-  grid-template-columns: 3.7rem 2.3rem minmax(0, 1fr);
-  gap: 0.5rem;
+  grid-template-columns: 3.1rem 1.9rem minmax(0, 1fr);
+  gap: 0.65rem;
   padding-inline: 0.4rem;
 }
-.maps-head { padding-bottom: 0.3rem; color: #4b4e59; }
+.maps-head { padding-bottom: 0.3rem; color: #4d4a5e; }
 
 .maps a {
   padding-block: 0.5rem;
-  border-top: 1px solid #c9cbd3;
+  border-top: 1px solid #cdcada;
 }
-.maps li:last-child a { border-bottom: 1px solid #c9cbd3; }
+.maps li:last-child a { border-bottom: 1px solid #cdcada; }
 .maps a:hover { background: var(--yellow); }
 .maps a[aria-current] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 
+.rail-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: auto; font-family: var(--sans); }
+.rail-cta .btn { --fg: var(--ink); --bg: var(--paper); justify-content: center; min-height: 2.5rem; padding-inline: 0.5rem; }
+.rail-cta .btn-primary { --btn-bg: var(--violet); --btn-fg: #fff; }
+
 .pc {
-  margin-top: auto;
   padding-top: 0.6rem;
   border-top: 3px solid var(--ink);
 }
@@ -230,7 +231,7 @@ kbd {
 /* unmapped space shows through between regions as hatching */
 .content {
   min-width: 0;
-  background: repeating-linear-gradient(135deg, var(--ink) 0 2px, var(--paper) 2px 9px);
+  background: repeating-linear-gradient(135deg, #8d86ad 0 1.5px, var(--paper) 1.5px 9px);
 }
 
 .region {
@@ -262,10 +263,22 @@ kbd {
 
 .giant {
   margin-top: 1.5rem;
-  font-size: clamp(2.5rem, 9cqw, 5.75rem);
+  font-size: clamp(2.375rem, 8cqw, 6rem);
+  font-stretch: 116%;
   font-weight: 800;
-  line-height: 0.9;
+  line-height: 0.95;
   letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.giant--2 { margin-top: 0; font-size: clamp(2.25rem, 4.6cqw, 4rem); }
+
+.lead {
+  max-width: 34em;
+  font-size: clamp(1.1875rem, 1rem + 0.7vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
 }
 
 .sub-head {
@@ -273,7 +286,8 @@ kbd {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.6rem;
-  font-size: 1.25rem;
+  font-size: 1.375rem;
+  font-stretch: 108%;
   font-weight: 800;
   line-height: 1.25;
   letter-spacing: -0.015em;
@@ -293,88 +307,6 @@ kbd {
   color: var(--bg);
 }
 
-/* ── home: the uart ───────────────────────────────────────── */
-
-.wire-meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.2rem 1rem;
-  margin-top: 1.25rem;
-  font: 400 0.8125rem/1.4 var(--mono);
-  color: var(--fg2);
-}
-
-.wire { margin-top: 0.75rem; }
-
-.wire-row {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-}
-.wire-row + .wire-row { margin-top: 0.6rem; }
-
-.wire-cell {
-  display: block;
-  border-left: 1px dashed var(--line);
-}
-.wire-cell:last-child { border-right: 1px dashed var(--line); }
-
-.wire-cell svg {
-  display: block;
-  width: 100%;
-  height: clamp(24px, 5cqw, 58px);
-  overflow: visible;
-}
-.wire-cell path {
-  fill: none;
-  stroke: var(--yellow);
-  stroke-width: 3;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-  vector-effect: non-scaling-stroke;
-}
-
-.wire-bits {
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  margin-top: 0.35rem;
-  font: 400 0.625rem/1.2 var(--mono);
-  text-align: center;
-  color: var(--fg2);
-}
-.wire-bits i { font-style: normal; }
-.wire-bits .f { color: rgb(255 255 255 / 0.5); }   /* start and stop: framing, not data */
-
-.wire-ch {
-  display: block;
-  padding-top: 0.05em;
-  font-size: clamp(2.5rem, 12.6cqw, 9.25rem);
-  font-weight: 800;
-  line-height: 0.86;
-  letter-spacing: -0.04em;
-  text-align: center;
-}
-
-.wire-hex {
-  display: block;
-  padding: 0.5rem 0 0.4rem;
-  font: 400 0.8125rem/1.3 var(--mono);
-  text-align: center;
-  color: var(--yellow);
-  white-space: nowrap;
-}
-.wire-idle .wire-hex { color: rgb(255 255 255 / 0.55); }
-
-.hero-low {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: var(--gap);
-  align-items: start;
-  margin-top: 1.25rem;
-  padding-top: 1.25rem;
-  border-top: 3px solid var(--fg);
-}
-
 .hero-sub {
   max-width: 24em;
   font-size: clamp(1.3rem, 1.05rem + 1vw, 1.75rem);
@@ -383,8 +315,6 @@ kbd {
   letter-spacing: -0.012em;
   text-wrap: pretty;
 }
-
-.hero-status { margin-top: 1.25rem; color: var(--fg2); }
 
 .hero-actions {
   display: flex;
@@ -434,24 +364,17 @@ kbd {
   z-index: 0;
 }
 
-.hero-body { margin-block: auto; padding-block: 2rem; max-width: 31rem; }
-.hero-body .hero-status {
-  display: inline-block;
-  margin: 0;
-  padding: 0.3rem 0.6rem;
-  border: 1px solid var(--line);
-  font: 400 0.8125rem/1.4 var(--mono);
-  color: var(--fg);
-}
+.hero-body { margin-block: auto; padding-block: 2rem; max-width: min(34rem, 46cqw); }
 .hero-name {
-  margin-top: 1rem;
-  font-size: clamp(3.25rem, 11cqw, 8rem);
+  font-size: clamp(3.25rem, 9.4cqw, 8.25rem);
+  font-stretch: 116%;
   font-weight: 800;
-  line-height: 0.88;
-  letter-spacing: -0.045em;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
 }
-.hero-body .hero-sub { margin-top: 1.5rem; }
-.hero-body .hero-actions { align-items: center; margin-top: 1.25rem; }
+.hero-body .hero-sub { margin-top: 1.75rem; }
+.hero-status { max-width: 27rem; margin-top: 1rem; line-height: 1.5; color: var(--fg2); text-wrap: pretty; }
+.hero-body .hero-actions { align-items: center; margin-top: 1.5rem; }
 .hero-body .hero-actions .text-btn { margin-left: 0.5rem; }
 
 .boot-caption {
@@ -459,20 +382,22 @@ kbd {
   justify-content: space-between;
   gap: 1rem;
   order: 3;
-  font: 400 0.75rem/1.4 var(--mono);
+  font: 400 0.8125rem/1.4 var(--mono);
   color: var(--fg2);
 }
 #home .readout { order: 4; margin-top: 0.75rem; }
 
 @media (max-width: 639px) {
   /* text on top, the machine underneath it */
-  #home { min-height: 58rem; }
-  .hero-body { margin-block: 0 auto; padding-top: 1.5rem; }
+  #home { min-height: 57rem; }
+  .hero-body { max-width: none; margin-block: 0 auto; padding-top: 1.75rem; }
   .boot-caption { display: none; }
   #home .readout { background: var(--bg); padding-bottom: 0.25rem; }
 }
 
-/* what came back: the boot log as text, in the region's own inks */
+/* ── perspicua ────────────────────────────────────────────── */
+
+/* the boot log as text, in the region's own inks */
 .rx { min-width: 0; }
 .rx figcaption {
   display: flex;
@@ -485,13 +410,18 @@ kbd {
 }
 .rx-log {
   margin-top: 0.7rem;
-  font: 400 0.6875rem/1.6 var(--mono);
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--line);
+  background: #0c0b12;
+  font: 400 0.8125rem/1.6 var(--mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .rx-line { display: block; }
-.rx-line i { font-style: normal; color: var(--fg2); }
+.rx-line { padding-left: 1.5em; text-indent: -1.5em; }
+.rx-line i { font-style: normal; color: #a49fbd; }
 .rx-line b { font-weight: 700; color: var(--yellow); }
+.rx-kv b { display: inline-block; width: 6.5em; text-indent: 0; color: #b09bff; }
 .rx-cursor {
   display: inline-block;
   width: 0.6em;
@@ -500,7 +430,7 @@ kbd {
   background: var(--yellow);
 }
 
-/* the numbers, as one decoded line under the capture */
+/* the numbers, as one line under the scene */
 .readout {
   display: flex;
   flex-wrap: wrap;
@@ -523,33 +453,24 @@ kbd {
   border-right: 1px dashed var(--line);
 }
 .readout-group:last-child { padding-right: 0; margin-right: 0; border-right: 0; }
-.readout dt { font: 400 0.75rem/1.4 var(--mono); color: var(--fg2); }
-.readout dt a { text-decoration: underline; text-decoration-color: var(--mark); text-underline-offset: 0.2em; }
+.readout dt { font: 400 0.8125rem/1.4 var(--mono); color: var(--fg2); }
+.readout dt a { padding-block: 0.35rem; text-decoration: underline; text-decoration-color: var(--mark); text-underline-offset: 0.2em; }
 .readout dt a:hover { color: var(--fg); }
 .readout-n { font-weight: 800; color: var(--fg); }
 
-/* ── figures ──────────────────────────────────────────────── */
-
-.fig { min-width: 0; }
-
-.fig-frame {
-  display: block;
-  width: 100%;
-  border: 1px solid var(--line);
-  background: #030c17;
-  cursor: zoom-in;
+.psp-top,
+.bug {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
 }
+.psp-top { margin-top: 1.75rem; }
+.psp-top .bd { margin-top: 2.25rem; }
+.psp-note { max-width: 58ch; margin-top: 1rem; color: var(--fg2); text-wrap: pretty; }
+.bug { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.bug .prose { margin-top: 0.6rem; }
 
-/* the end of the capture, where kfetch is big enough to read */
-.fig-frame img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1368 / 800;
-  object-fit: cover;
-  object-position: 50% 100%;
-}
-
-.fig figcaption,
 .capture-bar {
   display: flex;
   flex-wrap: wrap;
@@ -559,13 +480,10 @@ kbd {
   font: 400 0.8125rem/1.4 var(--mono);
   color: var(--fg2);
 }
-.fig figcaption { margin-top: 0.6rem; }
-.fig-n { margin-right: 0.5em; font-weight: 700; color: var(--fg); }
-
 /* the full capture, at a size you can read */
 .capture {
   --fg: var(--ink);
-  --fg2: #4b4e59;
+  --fg2: #4d4a5e;
   --bg: var(--paper);
   margin: auto;
   padding: 0;
@@ -604,28 +522,16 @@ kbd {
 
 .featured {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  margin-top: 1.75rem;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: var(--gap);
   align-items: start;
 }
-.featured .fig { margin-top: 1.75rem; }
+.featured .lead { margin-top: 1rem; }
 
-.project-note {
-  margin-top: 0.6rem;
-  font: 400 0.8125rem/1.4 var(--mono);
-  color: var(--fg2);
-}
-
-.featured-desc {
-  margin-top: 1rem;
-  max-width: 62ch;
-  font-size: 1.125rem;
-  font-weight: 500;
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-
-.featured-detail { margin-top: 0.75rem; max-width: 62ch; }
+/* a frame from the real thing */
+.render img { width: 100%; height: auto; border: 3px solid var(--ink); }
+.render figcaption { margin-top: 0.6rem; font: 400 0.8125rem/1.4 var(--mono); color: var(--fg2); }
 
 /* the stack, as one run-in line */
 .tags {
@@ -639,12 +545,14 @@ kbd {
 
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2.5rem var(--gap);
   margin-top: 3.25rem;
 }
 
 .project {
+  display: flex;
+  flex-direction: column;
   padding-top: 0.75rem;
   border-top: 3px solid var(--fg);
 }
@@ -653,7 +561,7 @@ kbd {
   padding: 0.1rem 0.4rem;
   background: var(--fg);
   color: var(--bg);
-  font: 700 0.6875rem/1.4 var(--mono);
+  font: 700 0.75rem/1.4 var(--mono);
   letter-spacing: 0;
 }
 
@@ -686,11 +594,12 @@ kbd {
 
 .bd-cells {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  grid-template-columns: repeat(var(--cells, 2), minmax(0, 1fr));
   gap: 0.5rem;
   padding: 0.6rem;
 }
 .bd-checks { padding-top: 0; }
+.bd-layer:first-child .bd-cells { --cells: 3; }
 
 .bd-cell {
   padding: 0.5rem 0.6rem;
@@ -730,7 +639,7 @@ kbd {
 }
 
 .t th {
-  font: 400 0.75rem/1.5 var(--mono);
+  font: 400 0.8125rem/1.5 var(--mono);
   text-align: left;
   white-space: nowrap;
   color: var(--fg2);
@@ -768,28 +677,35 @@ kbd {
 }
 .block-meta { font: 400 0.8125rem/1.4 var(--mono); color: var(--fg2); }
 
-.patch-subject { font-family: var(--mono); font-size: 0.9375rem; }
-.patch-subsys { font-weight: 700; }
+/* three entries from the log, then the way in */
+.log-head { margin-top: 2.25rem; }
+.picks { margin-top: 0.75rem; border-block: 3px solid var(--fg); }
+.picks li + li { border-top: 1px solid var(--line); }
+.picks a { display: grid; gap: 0.1rem; padding: 0.7rem 0.75rem 0.75rem; }
+.picks a:hover { background: var(--fg); color: var(--bg); }
+.pick-title { font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+.pick-sum { font-size: 0.9375rem; line-height: 1.45; color: var(--fg2); }
+.picks a:hover .pick-sum { color: inherit; }
+.picks .pick-all { font: 400 0.8125rem/1.5 var(--mono); }
 
-/* the way into the log from the main page: one row, the whole width */
-.more {
-  display: flex;
-  flex-wrap: wrap;
+/* the ledger: one commit per row, the hash is the link's proof */
+.ledger-head { flex-wrap: wrap; margin-top: 3.25rem; }
+.ledger { columns: 2; column-gap: var(--gap); border-top: 3px solid var(--fg); }
+.ledger li { break-inside: avoid; border-bottom: 1px solid var(--line); }
+.ledger a {
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 1.5rem;
-  margin-top: 3rem;
-  padding: 0.9rem 0.75rem 1rem;
-  border-block: 3px solid var(--fg);
+  padding: 0.5rem 0.5rem 0.5rem 0;
 }
-.more:hover { background: var(--fg); color: var(--bg); }
-.more-title {
-  font-size: clamp(1.5rem, 4cqw, 2.25rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
-.more-meta { font: 400 0.8125rem/1.4 var(--mono); }
+.ledger a:hover { background: var(--fg); color: var(--bg); box-shadow: -0.5rem 0 0 var(--fg); }
+.ledger time,
+.ledger code { font: 400 0.8125rem/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+.ledger-t { font-size: 0.9375rem; line-height: 1.4; }
+.ledger-t b { margin-right: 0.35em; font-weight: 800; }
+.ledger code { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.2em; }
+.ledger-more { display: none; margin-top: 1.25rem; }
 
 /* the log: months in the margin, one entry per row */
 .log-wrap { border-block: 3px solid var(--fg); }
@@ -802,7 +718,7 @@ kbd {
 
 .log-label {
   padding: 0.95rem 0.75rem 0 0;
-  font: 400 0.75rem/1.5 var(--mono);
+  font: 400 0.8125rem/1.5 var(--mono);
   color: var(--fg2);
 }
 
@@ -836,19 +752,29 @@ kbd {
 
 .about {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem);
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 26rem);
   gap: 2.5rem var(--gap);
   align-items: start;
   margin-top: 1.75rem;
 }
 
 .about-side { display: grid; gap: 2rem; }
+.about-prose { font-size: 1.125rem; }
+
+.before { max-width: 52rem; margin-top: 2.25rem; border-block: 3px solid var(--fg); }
+.before li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); padding-block: 0.8rem; }
+.before li + li { border-top: 1px solid var(--line); }
+.before-y { font: 400 0.8125rem/1.85 var(--mono); color: var(--fg2); }
+.before h3 { font-size: 1.0625rem; font-weight: 700; line-height: 1.4; }
+.before p { max-width: 62ch; line-height: 1.5; color: var(--fg2); }
 
 .now ul { margin-top: 0.5rem; border-block: 3px solid var(--fg); }
 .now li { padding-block: 0.5rem; }
 .now li + li { border-top: 1px solid var(--line); }
 
 /* ── contact ──────────────────────────────────────────────── */
+
+#contact .lead { margin-top: 1.75rem; }
 
 .mail {
   display: flex;
@@ -859,7 +785,8 @@ kbd {
 }
 
 .mail-addr {
-  font-size: clamp(1.5rem, 6.4cqw, 4rem);
+  font-size: clamp(1.375rem, 6cqw, 5rem);
+  font-stretch: 110%;
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.035em;
@@ -869,10 +796,7 @@ kbd {
 .copy-btn { min-height: 2.25rem; padding-inline: 0.8rem; font-size: 0.875rem; }
 .copy-btn.is-copied { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-fg); }
 
-.channels {
-  max-width: 34rem;
-  margin-top: 2.5rem;
-}
+.channels { max-width: 46rem; margin-top: 2.5rem; }
 .channels a {
   padding-block: 0.2rem;
   font: 400 0.9375rem/1.5 var(--mono);
@@ -891,7 +815,7 @@ kbd {
   background: var(--ink);
   color: #b9bbc6;
   border-top: 1px solid rgb(255 255 255 / 0.28);
-  font: 400 0.75rem/1.5 var(--mono);
+  font: 400 0.8125rem/1.5 var(--mono);
 }
 
 .footer-keys kbd { margin-right: 0.35rem; }
@@ -907,7 +831,8 @@ kbd {
 .post-title {
   max-width: 18ch;
   margin-top: 1.5rem;
-  font-size: clamp(2rem, 7cqw, 4rem);
+  font-size: clamp(2rem, 6.4cqw, 4rem);
+  font-stretch: 112%;
   font-weight: 800;
   line-height: 0.98;
   letter-spacing: -0.035em;
@@ -989,12 +914,13 @@ kbd {
   padding-block: 0.35rem;
   font-size: 0.9375rem;
 }
-.help-row + .help-row { border-top: 1px solid #c9cbd3; }
+.help-row + .help-row { border-top: 1px solid #cdcada; }
 
 /* ── responsive ───────────────────────────────────────────── */
 
 @media (max-width: 1099px) {
-  .hero-low,
+  .psp-top,
+  .bug,
   .featured,
   .about,
   .gsoc-intro { grid-template-columns: minmax(0, 1fr); }
@@ -1005,28 +931,37 @@ kbd {
 @media (max-width: 899px) {
   .page { grid-template-columns: minmax(0, 1fr); }
 
+  /* two rows; the first scrolls away and the section names stay */
   .rail {
-    position: static;
-    flex-direction: row;
-    flex-wrap: wrap;
+    --row: 3.25rem;
+    top: calc(-1 * var(--row));
+    z-index: 20;
+    display: grid;
+    grid-template-columns: 1fr auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
+    gap: 0;
     height: auto;
-    padding: 0.6rem var(--pad);
+    padding: 0 var(--pad);
     border-right: 0;
     border-bottom: 3px solid var(--ink);
   }
-  .brand { align-self: center; }
+  .brand { display: flex; align-items: center; height: var(--row); padding: 0; }
+  .rail-cta { display: none; } /* the hero has the same two, right below */
+  .rail nav { grid-column: 1 / -1; margin-inline: calc(-1 * var(--pad)); border-top: 1px solid var(--line, #cdcada); }
+  .region { scroll-margin-top: 2.9rem; }
   .maps-head,
   .maps-addr,
   .maps-perm,
   .pc { display: none; }
-  .maps { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .maps { display: flex; }
+  .maps li { flex: 1 1 auto; }
+  .maps [data-nav='home'] { display: none; }
   .maps a {
     display: block;
-    padding: 0.7rem 0.5rem;
+    padding: 0.75rem 0.25rem;
     border: 0;
+    font-size: 0.8125rem;
+    text-align: center;
   }
   .maps li:last-child a { border: 0; }
 
@@ -1034,8 +969,16 @@ kbd {
 }
 
 @media (max-width: 639px) {
-  .wire-bits { display: none; }
-  .wire-hex { font-size: 0.5625rem; padding-block: 0.35rem 0.25rem; overflow: hidden; }
+  .ledger { columns: 1; }
+  .ledger:not(.is-open) li:nth-child(n + 7) { display: none; }
+  .ledger:not(.is-open) + .ledger-more { display: inline-flex; }
+  .ledger a { grid-template-columns: 3.4rem minmax(0, 1fr) auto; gap: 0.5rem; }
+  .before li { grid-template-columns: 3.5rem minmax(0, 1fr); }
+  .rx-log { padding: 0.7rem 0.75rem; font-size: 0.75rem; }
+
+  /* these two only restate the text beside them, which is enough on a phone */
+  .psp-top .bd,
+  .project .mini[aria-hidden] { display: none; }
 
   /* one row per group: label on the left, its numbers stacked beside it */
   .readout { display: grid; gap: 0.6rem; }
@@ -1057,54 +1000,32 @@ kbd {
 
 /* ── live elements ────────────────────────────────────────────
 
-   One per region, each a working piece of what the region talks about, each in
-   its own box beside the text. They run only while on screen and hold a still
-   frame under reduced motion.
+   home       the machine: plays once, then idles
+   perspicua  syscalls crossing the block diagram
+   linux      nothing moves; the commits are the point
+   projects   one small box per card, stepping only while you point at it
+   about      the scheduler: his interests as tasks on four cores
+   contact    copying the address sends it down the wire
 
-   home      the exchange: the name goes out on tx, the boot log comes back
-   projects  one small box per card: a rasterizer, an xor step, an
-             elimination, a 6502 loop; and syscalls crossing the block diagram
-   gsoc      the first binding converting itself, line by line
-   about     the scheduler: his interests as tasks on four cores
-   contact   copying the address sends it down the wire
-
-   And the pet, who lives in the unmapped space between regions.
+   And one Rocky, who stands on the page and follows the reader around it.
 */
 
-/* projects: every card carries one small box beside its text */
-.project { container-type: inline-size; }
-
-.project-live {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 12.5rem;
-  gap: 1.25rem;
-  align-items: start;
-}
-
-.mini,
-.raster {
-  margin-top: 0.7rem;
+.mini {
+  width: 100%;
+  max-width: 21rem;
+  margin-top: auto;
   border: 3px solid var(--fg);
-  font: 400 0.75rem/1.45 var(--mono);
+  font: 400 0.8125rem/1.45 var(--mono);
   font-variant-numeric: tabular-nums;
 }
+.project .tags { margin-bottom: 1.25rem; }
 .mini > :not(figcaption) { margin: 0.5rem 0.6rem; }
-.mini figcaption,
-.raster figcaption {
+.mini figcaption {
   padding: 0.3rem 0.6rem 0.35rem;
   border-top: 1px solid var(--fg);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--fg2);
 }
-
-/* chunky on purpose: every pixel is one the rasterizer decided */
-.raster canvas {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  image-rendering: pixelated;
-}
-.raster figcaption { display: grid; gap: 0.1rem; }
 
 .mini-grid { border-collapse: collapse; }
 .mini-grid th { width: 1.7rem; font-weight: 400; text-align: left; color: var(--fg2); }
@@ -1112,14 +1033,12 @@ kbd {
 .mini-grid span { display: inline-block; width: 1.55rem; text-align: center; }
 .mini-out > * { border-top: 1px solid var(--fg); font-weight: 700; }
 
-.mini-matrix > div {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 0.1rem 0.4rem;
-  text-align: right;
-}
-.mini-matrix .is-hot { background: var(--fg); color: var(--bg); }
-.mini-matrix .is-pivot { box-shadow: inset 0 0 0 1px var(--fg); }
+/* two bars, to scale */
+.mini-bars dl { display: grid; gap: 0.5rem; }
+.mini-bars dl > div { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); align-items: center; }
+.mini-bars dt { color: var(--fg2); }
+.mini-bars dd { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; white-space: nowrap; }
+.mini-bars dd span { flex: 0 1 auto; width: calc(var(--w) * (100% - 5rem)); height: 1.1rem; background: var(--fg); }
 
 .mini-regs { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; }
 .mini-regs dt { color: var(--fg2); }
@@ -1130,16 +1049,10 @@ kbd {
 
 .bd-bus span[aria-hidden] { font-family: var(--mono); font-weight: 400; }
 
-@container (max-width: 27rem) {
-  .project-live { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .mini,
-  .raster { max-width: 15rem; margin-top: 1.1rem; }
-}
-
 /* gsoc: the intro on the left, the binding on the right */
 .gsoc-intro {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
   gap: var(--gap);
   align-items: start;
   margin-top: 1.75rem;
@@ -1150,7 +1063,7 @@ kbd {
   border: 3px solid var(--ink);
   background: var(--paper);
   color: var(--ink);
-  font: 400 0.75rem/1.5 var(--mono);
+  font: 400 0.8125rem/1.55 var(--mono);
 }
 
 .diff-bar {
@@ -1169,29 +1082,28 @@ kbd {
   tab-size: 8;
 }
 
-.diff-line,
-.diff-hunk {
+.diff-bar a { margin-block: -0.35rem; padding-block: 0.35rem; text-decoration: underline; text-underline-offset: 0.2em; }
+.diff-line {
   display: block;
-  padding-inline: 0.7rem;
+  padding-inline: 1.8rem 0.7rem;
+  text-indent: -1.1rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.diff-hunk { padding-block: 0.15rem; color: #4b4e59; }
-.diff-line i { display: inline-block; width: 1.1rem; font-style: normal; }
-
-.is-del { background: var(--orange); text-decoration: line-through; text-decoration-thickness: 1px; }
-.is-add { background: #ddd3fb; }   /* the violet tint: an added line, on a sheet that sits in a yellow region */
-.is-pending { visibility: hidden; }
+.diff-line i { display: inline-block; width: 1.1rem; font-style: normal; text-indent: 0; }
+.is-hunk { padding-block: 0.15rem; color: #4d4a5e; }
+.is-del { background: #ffc9b8; }   /* the orange and the violet, tinted: a sheet of its own */
+.is-add { background: #ddd3fb; }
 
 /* about: the scheduler. Tasks are absolutely placed by lane and slot so a
    change of state is one transform, and the browser does the travelling. */
 .sched {
-  --cw: 5.9rem;   /* task width */
+  --cw: 6.4rem;   /* task width */
   --cg: 0.4rem;   /* gap between slots */
   --lh: 2.5rem;   /* lane height */
   --wait: 0.6rem; /* extra space above the wait lane */
   --top: 1.5rem;  /* the column captions */
-  --hw: 4.6rem;   /* width of a history cell */
+  --hw: 5.2rem;   /* width of a history cell */
   --hx: calc(4 * (var(--cw) + var(--cg)) + 1.25rem);   /* where history starts */
   margin-top: 3rem;
 }
@@ -1224,7 +1136,7 @@ kbd {
   overflow: hidden;
 }
 
-.sched-cols { font: 400 0.6875rem/1.5rem var(--mono); color: var(--fg2); }
+.sched-cols { font: 400 0.75rem/1.5rem var(--mono); color: var(--fg2); }
 .sched-cols span { position: absolute; top: 0; left: 0; }
 .sched-cols span:nth-child(2) { left: calc(var(--cw) + var(--cg)); }
 .sched-cols span:nth-child(3) { left: var(--hx); }
@@ -1263,7 +1175,7 @@ kbd {
   overflow: hidden;
   transform: translate(calc(var(--k) * (var(--cw) + var(--cg))), calc(var(--lane) * var(--lh) + var(--off, 0rem)));
 }
-.task i { font: 400 0.625rem/1 var(--mono); }
+.task i { font: 400 0.75rem/1 var(--mono); }
 .task--R { background: var(--violet); border-color: var(--violet); color: #fff; }
 .task--S { --off: var(--wait); border-style: dashed; }
 .task--T { --off: var(--wait); background: var(--fg); color: var(--bg); }
@@ -1286,16 +1198,16 @@ kbd {
   height: calc(var(--lh) - 0.5rem);
   padding-inline: 0.4rem;
   border: 1px solid var(--line);
-  font: 400 0.6875rem/1 var(--mono);
+  font: 400 0.75rem/1 var(--mono);
   color: var(--fg2);
   white-space: nowrap;
   overflow: hidden;
   transform: translate(calc(var(--h) * (var(--hw) + var(--cg))), calc(var(--lane) * var(--lh)));
 }
 
-/* the pet: a rock-shelled, five-limbed engineer who lives in the hatching
-   between regions. A 76x48 pixel sprite, two frames per activity; each part
-   lists the states it shows in, and the loop only ever sets data-s. */
+/* the pet: a rock-shelled, five-limbed engineer who lives on the page itself:
+   he stands on its rules, sheets and wires. Pet.jsx moves him about and
+   rockyMoves.js moves his joints; CSS only shows what he is holding. */
 .content { position: relative; overflow-x: clip; }
 
 .pet {
@@ -1304,35 +1216,45 @@ kbd {
   left: 0;
   z-index: 5;
   display: block;
-  width: 76px;
+  width: 56px; /* the figure; what he holds hangs over the side */
   height: 48px;
+  cursor: grab;
+  touch-action: none; /* a finger on him lifts him, it doesn't scroll */
+  user-select: none;
+  -webkit-user-select: none;
 }
+.pet[data-act='held'] { cursor: grabbing; z-index: 15; }
 .pet[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pet { cursor: pointer; touch-action: auto; } /* he stays put */
+}
+.pet[data-act='fly'] { pointer-events: none; }
 .pet svg {
   display: block;
   overflow: visible;
-  /* a hard paper edge, so he reads against the hatching and the rules */
-  filter: drop-shadow(2px 0 0 var(--paper)) drop-shadow(-2px 0 0 var(--paper))
-    drop-shadow(0 2px 0 var(--paper)) drop-shadow(0 -2px 0 var(--paper));
+  /* a hard paper edge, so he reads on every region's ink */
+  filter: drop-shadow(1px 0 0 var(--paper)) drop-shadow(-1px 0 0 var(--paper))
+    drop-shadow(0 1px 0 var(--paper)) drop-shadow(0 -1px 0 var(--paper));
 }
-.pet[data-dir='-1'] svg { transform: scaleX(-1); }
+.pet .rocky { transform-origin: 28px 50%; }
+.pet[data-dir='-1'] .rocky { transform: scaleX(-1); }
 
 .px-k { fill: var(--ink); }
 .px-v { fill: var(--violet); }
+.px-p { fill: #fff; }
 
-.pet [data-p] { display: none; }
-.pet[data-s='walk0'] [data-p~='walk0'],
-.pet[data-s='walk1'] [data-p~='walk1'],
-.pet[data-s='idle0'] [data-p~='idle0'],
-.pet[data-s='idle1'] [data-p~='idle1'],
-.pet[data-s='code0'] [data-p~='code0'],
-.pet[data-s='code1'] [data-p~='code1'],
-.pet[data-s='game0'] [data-p~='game0'],
-.pet[data-s='game1'] [data-p~='game1'],
-.pet[data-s='sleep0'] [data-p~='sleep0'],
-.pet[data-s='sleep1'] [data-p~='sleep1'],
-.pet[data-s='amaze0'] [data-p~='amaze0'],
-.pet[data-s='amaze1'] [data-p~='amaze1'] { display: inline; }
+.pet [data-prop] { display: none; }
+.pet[data-act='code'] [data-prop='code'],
+.pet[data-act='game'] [data-prop='game'],
+.pet[data-act='read'] [data-prop='read'],
+.pet[data-act='guitar'] [data-prop='guitar'],
+.pet[data-act='sleep'] [data-prop='sleep'],
+.pet[data-act='dizzy'] [data-prop='dizzy'] { display: inline; }
+
+.pet .pet-fx { position: absolute; top: -8px; left: 0; pointer-events: none; }
+.pet-fx path { fill: none; stroke: var(--violet); }
+.pet-fx .note { fill: var(--violet); stroke: none; }
+.pet-fx .star { fill: #d8492b; stroke: none; }
 
 .pet-say {
   position: absolute;
@@ -1342,7 +1264,7 @@ kbd {
   border: 2px solid var(--paper);
   background: var(--ink);
   color: #fff;
-  font: 400 0.6875rem/1.3 var(--mono);
+  font: 400 0.75rem/1.3 var(--mono);
   white-space: nowrap;
   transform: translateX(-50%);
 }
@@ -1377,18 +1299,12 @@ kbd {
   display: grid;
   margin-top: 0.3rem;
   min-height: 1.2em;
-  font: 400 0.6875rem/1.2 var(--mono);
+  font: 400 0.75rem/1.2 var(--mono);
   text-align: center;
   color: var(--fg2);
 }
 
-/* ── motion: one transmission ─────────────────────────────────
-
-   On load the line goes active: each frame draws left to right at an even
-   baud, and its letter is latched the moment its stop bit lands. About a
-   second and a half, once per page load. Nothing else on the page moves.
-   The capture dialog fades in; that is the only other animation.
-*/
+/* ── motion ───────────────────────────────────────────────── */
 
 @keyframes tx {
   from { clip-path: inset(-8px 100% -8px -2px); }
@@ -1408,32 +1324,28 @@ kbd {
   50% { opacity: 0; }
 }
 
+@keyframes rise {
+  from { transform: translate(0, 6px); opacity: 0; }
+  25%  { opacity: 1; }
+  to   { transform: translate(4px, -10px); opacity: 0; }
+}
+
 @keyframes quantum {
   to { transform: scaleX(0); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .exchange--play .wire-cell svg {
-    animation: tx 100ms linear backwards;
-    animation-delay: calc(var(--i) * 100ms + 200ms);
-  }
-  .exchange--play .wire-ch,
-  .exchange--play .wire-hex,
-  .exchange--play .wire-bits {
-    animation: latch 1ms linear backwards;
-    animation-delay: calc(var(--i) * 100ms + 300ms);
-  }
-  /* then the board answers, a line at a time */
-  .exchange--play .rx-line {
-    animation: latch 1ms linear backwards;
-    animation-delay: calc(1750ms + var(--j) * 75ms);
-  }
   .rx-cursor { animation: blink 1.1s steps(1) infinite; }
 
   /* about: tasks slide between slots; the running one burns its quantum */
   .task,
   .ran { transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1); }
   .task b { animation: quantum 2600ms linear forwards; }
+
+  /* the pet: what floats up from him, and the lights on his screens */
+  .pet-fx path { animation: rise 2.4s steps(8) infinite; }
+  .pet-fx path:nth-child(2) { animation-delay: -1.2s; }
+  .px-blink { animation: blink 0.6s steps(1) infinite; }
 
   /* contact: the same line, sending the address */
   .tx--sent svg { animation: tx 1100ms linear backwards; }
@@ -1463,9 +1375,7 @@ kbd {
   .footer,
   .bd-bus,
   .bd-hw,
-  .btn-primary,
-  .fig-frame { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .fig,
+  .btn-primary { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .project,
   .t,
   .log li,
@@ -1479,7 +1389,7 @@ kbd {
 }
 
 @media (max-width: 639px) {
-  .diff { font-size: 0.6875rem; }
+  .diff { font-size: 0.75rem; }
   .sched { --cw: 4.8rem; }
   .ran,
   .sched-cols span:nth-child(3) { display: none; }

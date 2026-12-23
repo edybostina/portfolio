@@ -1,13 +1,15 @@
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import { MapContext, hex } from '../memmap'
+import { LINKS } from '../data/site'
 
 // The navigation is the map listing, the way /proc/self/maps prints one.
 // Permissions are the joke: code is r-x, the log is read-only, contact is write-only.
 const SECTIONS = [
   { id: 'home', perm: 'rw-' },
-  { id: 'about', perm: 'rw-' },
+  { id: 'perspicua', perm: 'r-x' },
+  { id: 'gsoc', name: 'linux', perm: 'r--' }, // the id is an old public anchor, so it stays
   { id: 'projects', perm: 'r-x' },
-  { id: 'gsoc', perm: 'r--' },
+  { id: 'about', perm: 'rw-' },
   { id: 'contact', perm: '-w-' },
 ]
 
@@ -20,7 +22,7 @@ export default function Rail({ onPost }) {
   // written straight to the node) and works out which region is being read:
   // the one a third of the way down the screen, or the last one once the page
   // has run out. Scroll events already arrive at most once per frame, and the
-  // work is five comparisons, so there is nothing to throttle.
+  // work is six comparisons, so there is nothing to throttle.
   const mapRef = useRef(map)
   useEffect(() => { mapRef.current = map }, [map])
 
@@ -67,8 +69,8 @@ export default function Rail({ onPost }) {
           <span>addr</span><span>perm</span><span>region</span>
         </p>
         <ul className="maps">
-          {SECTIONS.map(({ id, perm }) => (
-            <li key={id}>
+          {SECTIONS.map(({ id, name = id, perm }) => (
+            <li key={id} data-nav={id}>
               <a
                 href={`#${id}`}
                 aria-current={!onPost && active === id ? 'true' : undefined}
@@ -76,12 +78,16 @@ export default function Rail({ onPost }) {
               >
                 <span className="maps-addr" aria-hidden="true">{map[id] ? hex(map[id].start) : '------'}</span>
                 <span className="maps-perm" aria-hidden="true">{perm}</span>
-                <span>{id}</span>
+                <span>{name}</span>
               </a>
             </li>
           ))}
         </ul>
       </nav>
+      <p className="rail-cta">
+        <a className="btn btn-primary" href={LINKS.cv} target="_blank" rel="noopener noreferrer">cv.pdf</a>
+        <a className="btn" href={LINKS.email}>email</a>
+      </p>
       <p className="pc" aria-hidden="true">
         <span>pc</span>
         <strong ref={pc}>0x0000</strong>

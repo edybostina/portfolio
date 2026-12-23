@@ -25,7 +25,7 @@ Listed in the order a hiring visitor should meet them:
 1. **Writes C and C++ close to the hardware.** Kernels, bare metal, emulation, SIMD. This is the through-line; everything else is an instance of it.
 2. **Builds from scratch.** perspicua, a 64-bit UNIX-like kernel for the Raspberry Pi 4 written with three friends, boots on real hardware to a userspace shell. The rasterizer draws without a GPU. matrix-lib does its own linear algebra.
 3. **Likes the math.** Linear algebra, 3D transforms, numerics, a bit of ML. It shows up in the projects rather than as a claim.
-4. **Has shipped to mainline.** 24 patches accepted into the Linux kernel through public maintainer review, from the GSoC summer. A fact that stays true and stays checkable. It is evidence, not the headline: he has not sent patches since autumn 2026, so nothing may present this as ongoing.
+4. **Has shipped to mainline.** 27 patches merged into the Linux kernel through public maintainer review, most of them from the GSoC summer. A fact that stays true and stays checkable. It is evidence, not the headline: he has not sent patches since autumn 2026, so nothing may present this as ongoing.
 5. **Learns in public.** The GSoC log is candid about mistakes and review lessons.
 6. **A real person.** Dry, self-deprecating humour and a life outside systems work (football, guitar, friends).
 
@@ -35,14 +35,14 @@ What another student portfolio can't honestly copy: the claims can be checked ou
 
 - Visitors check claims by following links off the site: GitHub repos (the `perspicua` org and `edybostina`), lore.kernel.org patch history, and the CV PDF. These outbound links are part of the product.
 - The subject matter is low-level programming and its culture: datasheets, registers, device trees, review on mailing lists, linear algebra. The secondary audience reads the jargon fluently. The primary audience may only skim it.
-- Structure: one page with the sections home, about, projects, gsoc, and contact. The GSoC log has its own page at `#/blog`, and each entry its own at `#/gsoc/<slug>`.
+- Structure: one page with the regions home, perspicua, linux (its id is still `gsoc`, an old public anchor), projects, about and contact: proof first. The GSoC log has its own page at `#/blog`, and each entry its own at `#/gsoc/<slug>`.
 
 ## Capabilities and Constraints
 
 - **Static build on GitHub Pages.** Vite + React 19, deployed with `npm run deploy` to the `gh-pages` branch and served at https://edybostina.github.io/portfolio with `base: './'`. No backend, no analytics, no heavy dependencies.
 - **Hash routing, and GSoC URLs are permanent.** `#section` is a scroll anchor. `#/gsoc/<slug>` is an entry page. The ten existing entry slugs must keep resolving. New entries add to the archive and never replace it.
-- **Where content lives.** Projects are in `src/components/Projects.jsx`. Links, headline numbers, the latest patches and the "currently" list are in `src/data/site.js`. GSoC entries are in `src/data/gsocPosts.js`. The patch count is defined once, as `PATCHES_UPSTREAM` in `src/data/site.js`.
-- **The copy stays (owner's instruction, 2026-11-14).** The existing text remains about the same: no major rewrites, no new claims. Small corrections for facts that have gone stale are fine. The design may change freely; there is no fixed visual rule, theme included.
+- **Where content lives.** perspicua is in `src/components/Perspicua.jsx`, the other projects in `src/components/Projects.jsx`. Links, headline numbers, every merged commit, the CV highlights and the "currently" list are in `src/data/site.js`. GSoC entries are in `src/data/gsocPosts.js`. The patch and subsystem counts are derived from the `PATCHES` list there; add a commit and they follow. The description in `index.html` and `public/og.png` also state the patch count and are updated by hand.
+- **Copy and design may both improve (owner's instruction, December 2026),** as long as the idea stays: the page as a memory map. This replaces the November rule that the copy stays. Voice and facts are still binding: no new claims without a source.
 - **All motion respects `prefers-reduced-motion`.**
 - **Time-bound copy.** The open-to-work line ("summer 2027 internships · eu / uk"), the "currently" list and the patch count go stale. Keep them current rather than letting them drift.
 - **Undecided.** What the site becomes once an internship is secured.
@@ -57,10 +57,10 @@ What another student portfolio can't honestly copy: the claims can be checked ou
 - `public/Eduard_Bostina_CV.pdf`: the CV, and the primary conversion target.
 - `public/perspicua-boot.jpg`: a capture of perspicua's console after booting on a Raspberry Pi 4: the kernel log through to userspace, then kfetch. The only boot evidence on hand. No photo of the physical board.
 - `public/pfp2.jpg`: not a photo of Eduard and unused. No portrait is on hand.
-- GitHub: `perspicua/perspicua` (maintainer, 500+ commits), `edybostina/aegis` (five tagged releases with CI), `edybostina/rasterizer` (5.9k triangles at 1920×1080 in real time, 2.6× from tile-based multithreading; the repo has a screenshot and a demo gif), `edybostina/matrix-lib-cpp` (4–8× from SIMD on large matrices), `edybostina/mos6502` (work in progress).
+- GitHub: `perspicua/perspicua` (maintainer, about 600 of 700 commits on `dev`), `edybostina/aegis` (five tagged releases with CI), `edybostina/rasterizer` (5.9k triangles at 1920×1080 in real time, 2.6× from tile-based multithreading; `public/rasterizer.webp` is a real frame: `app --headless --scene scenes/flyover.json`, built from 4f29a84), `edybostina/matrix-lib-cpp` (1024x1024 multiply from 1.2 s to 109 ms per the CV; hand-written SIMD added nothing. The repo's README still claims 4–8× from SIMD), `edybostina/mos6502` (work in progress).
 - Not on the site but real: `edybostina/tinf`, a zero-dependency neural-network inference engine for microcontrollers. The one explicitly embedded-plus-math project; adding it is the owner's call.
-- lore.kernel.org patch history (search on `egbostina@gmail.com`): the source for the 24 patches accepted (mainline plus linux-next, checked 30 Sep 2026).
-- Headline numbers: 24 patches upstream, 16 subsystems, 39k lines of code, 47 syscalls, 9.4/10 GPA.
+- lore.kernel.org patch history (search on `egbostina@gmail.com`): the review threads. The merged list was read from torvalds/linux by author on 23 Dec 2026: 27 commits.
+- Headline numbers: 27 patches merged, 17 subsystems, 62k lines of code, 47 syscalls, 9.4/10 GPA. perspicua has UBSAN; no KASAN was found in the repo.
 - The GSoC '26 log: ten entries, 2026-05-20 to 2026-08-18, in `src/data/gsocPosts.js`.
 - **Absences that future work must not fill with invented content:** no testimonials, recommendations, or mentor endorsements; no employer or internship history; no press. Patches **sent** and patches **accepted** are different counts; keep each number tied to what it counts.
 
@@ -71,4 +71,4 @@ What another student portfolio can't honestly copy: the claims can be checked ou
 3. **The interests lead, not the résumé line.** C/C++, embedded, kernel, math. The work he would choose to do is what the page is about.
 4. **Show the work, mistakes included.** Don't polish the GSoC log into marketing.
 5. **A person, not a résumé.** Personality and humour stay, in the confirmed voice.
-6. **Static, light, durable.** No backend, no tracking, no heavy dependencies, and published URLs never break.
+6. **Static, light, durable.** No backend, no cookies, no tracking beyond GoatCounter page counts, no heavy dependencies, and published URLs never break.

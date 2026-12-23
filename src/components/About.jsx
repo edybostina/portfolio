@@ -1,12 +1,11 @@
 import React from 'react'
-import { NOW } from '../data/site'
+import { BEFORE, NOW } from '../data/site'
 import Region from './Region'
 import Sched from './Sched'
 
 const ATTRS = [
-    { k: 'languages', v: ['C', 'C++', 'Assembly', 'Python', 'Shell', 'CMake'] },
-    { k: 'tools', v: ['QEMU', 'GDB', 'libsodium', 'SDL2', 'SIMD/AVX2', 'git'] },
-    { k: 'interests', v: ['instagram reels'] },
+    { k: 'languages', v: ['C', 'C++', 'Assembly', 'Python', 'Shell'] },
+    { k: 'tools', v: ['QEMU', 'GDB', 'CMake', 'Buildroot', 'U-Boot', 'git'] },
 ]
 
 export default function About() {
@@ -15,19 +14,30 @@ export default function About() {
             <h2 className="giant">about</h2>
 
             <div className="about">
-                <div className="prose">
-                    <p>
-                        I mostly write C: embedded firmware, OS kernels, and low-level systems tooling.
-                        I also like working with math stuff and AI/ML.
-                        I've contributed to the mainline Linux kernel as a Google Summer of Code '26
-                        contributor with The Linux Foundation, working on devicetree binding conversions.
-                        On the side I build perspicua, a 64-bit AArch64 kernel from scratch for the
-                        Raspberry Pi 4. Currently studying CS at UPB ACS.
-                    </p>
-                    <p>
-                        When I'm not doing this nerd stuff, I like watching and playing football, strumming
-                        the guitar, and drinking beer with my closest friends.
-                    </p>
+                <div>
+                    <div className="prose about-prose">
+                        <p>
+                            I mostly write C: embedded firmware, OS kernels and low-level systems tooling. I
+                            like the math underneath too, and a bit of AI/ML. I'm in my third year of CS at
+                            Politehnica Bucharest.
+                        </p>
+                        <p>
+                            When I'm not doing that, I like watching and playing football, strumming the
+                            guitar, and drinking beer with my closest friends.
+                        </p>
+                    </div>
+
+                    <ul className="before">
+                        {BEFORE.map(b => (
+                            <li key={b.t}>
+                                <span className="before-y">{b.y}</span>
+                                <div>
+                                    <h3>{b.t}</h3>
+                                    <p>{b.d}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
                 </div>
 
                 <div className="about-side">

@@ -2,7 +2,17 @@ import React, { useCallback, useReducer, useRef, useState } from 'react'
 import { reducedMotion, useInterval, useOnScreen } from '../live'
 
 // Small live boxes for the project cards. Each does one real step of what its
-// project does, slowly, and only while on screen.
+// project does. They hold still until you point at (or tap) them.
+
+// true while the pointer is over the box; a tap toggles it
+function useHeld() {
+    const [held, setHeld] = useState(false)
+    return [held && !reducedMotion(), {
+        onPointerEnter: e => { if (e.pointerType === 'mouse') setHeld(true) },
+        onPointerLeave: e => { if (e.pointerType === 'mouse') setHeld(false) },
+        onClick: e => { if (e.nativeEvent.pointerType !== 'mouse') setHeld(h => !h) },
+    }]
+}
 
 const hex2 = n => n.toString(16).padStart(2, '0')
 
@@ -15,14 +25,13 @@ const newKeystream = () => {
 }
 
 export function Xor() {
-    const box = useRef(null)
-    const visible = useOnScreen(box)
+    const [held, handlers] = useHeld()
     const [ks, setKs] = useState(() => PT.map((_, i) => (0x3c + i * 0x29) & 0xff))
     const next = useCallback(() => setKs(newKeystream()), [])
-    useInterval(next, 1700, visible && !reducedMotion())
+    useInterval(next, 700, held)
 
     return (
-        <figure className="mini" ref={box} aria-hidden="true">
+        <figure className="mini" aria-hidden="true" {...handlers}>
             <table className="mini-grid">
                 <tbody>
                     <tr><th /><td>{[...'aegis'].map((c, i) => <span key={i}>{c}</span>)}</td></tr>
@@ -36,61 +45,15 @@ export function Xor() {
     )
 }
 
-// ── matrix-lib: Gaussian elimination on a 3x3, one row operation at a time. ──
-const N = 3
-const OPS = [[1, 0], [2, 0], [2, 1]] // (target row, pivot row), in order
-
-function randomMatrix() {
-    // integers, with pivots that will not vanish on the way down
-    for (;;) {
-        const m = Array.from({ length: N }, () => Array.from({ length: N }, () => 1 + Math.floor(Math.random() * 8)))
-        const a = m.map(r => [...r])
-        let ok = true
-        for (const [i, j] of OPS) {
-            if (Math.abs(a[j][j]) < 0.5) { ok = false; break }
-            const f = a[i][j] / a[j][j]
-            for (let c = 0; c < N; c++) a[i][c] -= f * a[j][c]
-        }
-        if (ok && Math.abs(a[2][2]) > 0.2) return m
-    }
-}
-
-const FIRST = [[2, 1, 4], [6, 5, 3], [4, 7, 9]]
-
-function elimReducer(s) {
-    if (s.op >= OPS.length) {
-        // rest on the finished U for a few ticks, then start a new matrix
-        return s.rest < 2 ? { ...s, rest: s.rest + 1 } : { m: randomMatrix(), op: 0, rest: 0, note: '' }
-    }
-    const [i, j] = OPS[s.op]
-    const f = s.m[i][j] / s.m[j][j]
-    const m = s.m.map(r => [...r])
-    for (let c = 0; c < N; c++) m[i][c] -= f * m[j][c]
-    return { m, op: s.op + 1, rest: 0, note: `r${i + 1} -= ${f.toFixed(2)}·r${j + 1}`, hot: i, pivot: j }
-}
-
-const cell = x => {
-    const r = Math.abs(x) < 0.005 ? 0 : x
-    return Number.isInteger(r) ? String(r) : r.toFixed(1)
-}
-
-export function Elim() {
-    const box = useRef(null)
-    const visible = useOnScreen(box)
-    const [s, step] = useReducer(elimReducer, { m: FIRST, op: 0, rest: 0, note: '' })
-    useInterval(step, 1400, visible && !reducedMotion())
-    const done = s.op >= OPS.length
-
+// ── matrix-lib: one 1024x1024 multiply, before and after. Measured, to scale. ──
+export function Speedup() {
     return (
-        <figure className="mini" ref={box} aria-hidden="true">
-            <div className="mini-matrix">
-                {s.m.map((row, i) => (
-                    <div key={i} className={i === s.hot && !done ? 'is-hot' : i === s.pivot && !done ? 'is-pivot' : undefined}>
-                        {row.map((x, c) => <span key={c}>{cell(x)}</span>)}
-                    </div>
-                ))}
-            </div>
-            <figcaption>{done ? 'upper triangular' : s.note || 'gaussian elimination'}</figcaption>
+        <figure className="mini mini-bars">
+            <dl>
+                <div><dt>naive</dt><dd><span style={{ '--w': 1 }} />1200 ms</dd></div>
+                <div><dt>tuned</dt><dd><span style={{ '--w': 109 / 1200 }} />109 ms</dd></div>
+            </dl>
+            <figcaption>1024x1024 multiply, 11x</figcaption>
         </figure>
     )
 }
@@ -122,14 +85,16 @@ function cpuStep(s) {
 
 const FLAGS = 'NV-BDIZC'
 
+// a few instructions in, so the still frame shows a loop under way
+const START = Array.from({ length: 9 }).reduce(cpuStep, { a: 0, x: 0, y: 0, p: 0x24, pc: 0x0600, cyc: 0, ins: 'reset' })
+
 export function Cpu6502() {
-    const box = useRef(null)
-    const visible = useOnScreen(box)
-    const [s, step] = useReducer(cpuStep, { a: 0, x: 0, y: 0, p: 0x24, pc: 0x0600, cyc: 0, ins: 'reset' })
-    useInterval(step, 420, visible && !reducedMotion())
+    const [held, handlers] = useHeld()
+    const [s, step] = useReducer(cpuStep, START)
+    useInterval(step, 320, held)
 
     return (
-        <figure className="mini" ref={box} aria-hidden="true">
+        <figure className="mini" aria-hidden="true" {...handlers}>
             <dl className="mini-regs">
                 <div><dt>pc</dt><dd>{s.pc.toString(16).padStart(4, '0')}</dd></div>
                 <div><dt>a</dt><dd>{hex2(s.a)}</dd></div>

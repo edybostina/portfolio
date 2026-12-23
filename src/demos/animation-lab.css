@@ -1,7 +1,7 @@
 @import '@fontsource-variable/archivo/standard.css';
-@import '@fontsource/b612-mono/400.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
 
-:root { font-family: 'Archivo Variable', Arial, sans-serif; color: #14151a; background: #fff; font-synthesis: none; --violet: #5a35d5; --yellow: #ffd84a; --ink: #14151a; --mono: 'B612 Mono', monospace; }
+:root { font-family: 'Archivo Variable', Arial, sans-serif; color: #14151a; background: #fff; font-synthesis: none; --violet: #5a35d5; --yellow: #ffd84a; --ink: #14151a; --mono: 'JetBrains Mono Variable', monospace; }
 * { box-sizing: border-box; }
 body { margin: 0; }
 button, select, input { font: inherit; }
