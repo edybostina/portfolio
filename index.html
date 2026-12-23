@@ -4,11 +4,11 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="CS student at UPB. C/C++ developer and Linux kernel contributor." />
+    <meta name="description" content="I write C and C++ close to the hardware: a kernel that boots on a real Raspberry Pi, and 27 patches merged into Linux." />
     <meta name="keywords" content="edybostina, Eduard Bostina, C, C++, Linux Kernel, GSoC, OS kernel, UPB" />
     <meta name="author" content="Eduard Bostina" />
-    <meta property="og:title" content="edybostina" />
-    <meta property="og:description" content="CS student at UPB. C/C++ developer and Linux kernel contributor." />
+    <meta property="og:title" content="Eduard Bostina · C, kernels, embedded" />
+    <meta property="og:description" content="I write C and C++ close to the hardware: a kernel that boots on a real Raspberry Pi, and 27 patches merged into Linux." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://edybostina.github.io/portfolio" />
     <meta property="og:image" content="https://edybostina.github.io/portfolio/og.png" />
@@ -16,20 +16,38 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://edybostina.github.io/portfolio/og.png" />
-    <meta name="twitter:title" content="edybostina" />
-    <meta name="twitter:description" content="CS student at UPB. C/C++ developer and Linux kernel contributor." />
+    <meta name="twitter:title" content="Eduard Bostina · C, kernels, embedded" />
+    <meta name="twitter:description" content="I write C and C++ close to the hardware: a kernel that boots on a real Raspberry Pi, and 27 patches merged into Linux." />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#5a35d5" />
     <link rel="icon" type="image/svg+xml"
         href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%235a35d5'/><text x='16' y='24' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-size='24' font-weight='800' fill='%23ffffff'>e</text></svg>" />
-    <title>edybostina</title>
-  <script type="module" crossorigin src="./assets/main-DG0iAW_Z.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/scenes-Dn-okQzL.js">
-  <link rel="stylesheet" crossorigin href="./assets/main-DJT-A5JI.css">
+    <title>Eduard Bostina · C, kernels, embedded</title>
+  <script type="module" crossorigin src="./assets/main-C3GS-OE1.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/scenes-KPZvqlSS.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-Cv8GHqFH.css">
 </head>
 
 <body>
     <div id="root"></div>
+    <!-- Page counts: https://edybostina.goatcounter.com. No cookies; ignores localhost.
+         Routes (#/blog, #/gsoc/...) count as pages; section anchors (#projects) don't. -->
+    <script>
+        window.goatcounter = {
+            path: () => location.pathname + (location.hash.startsWith('#/') ? location.hash : ''),
+        };
+        (() => {
+            let last = goatcounter.path()
+            addEventListener('hashchange', () => {
+                const path = goatcounter.path()
+                if (path === last) return
+                last = path
+                // after the app has set the new title
+                setTimeout(() => goatcounter.count?.({ path, referrer: '' }), 100)
+            })
+        })()
+    </script>
+    <script data-goatcounter="https://edybostina.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 
 </html>
