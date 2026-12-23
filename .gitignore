@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Personal files that were tracked by accident
+Orar3CB.xls
+results-thread-*.mbox
+results-thread-*.mbox.gz
